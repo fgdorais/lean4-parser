@@ -30,6 +30,19 @@ jobs:
           then
             echo "leanprover/lean4:$LEAN_TAG" > lean-toolchain ;
           fi
+          if ! git diff --quiet lean-toolchain ; then
+            echo "changed=true" >> $GITHUB_OUTPUT ;
+          fi
+
+      - name: install elan
+        if: steps.update-toolchain.outputs.changed == 'true'
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: update dependencies
+        if: steps.update-toolchain.outputs.changed == 'true'
+        run: lake update
 
       - name: create pull request
         uses: peter-evans/create-pull-request@v8
